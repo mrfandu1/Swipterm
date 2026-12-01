@@ -100,10 +100,6 @@ struct TerminalThemePalette: Equatable {
             let value = line[line.index(after: separator)...].trimmingCharacters(in: .whitespaces)
             guard !key.isEmpty, !value.isEmpty else { continue }
             switch key {
-            case "theme":
-                if let theme = GhosttyThemeCatalog.theme(named: value) {
-                    self = Self(theme: theme)
-                }
             case "background":
                 if let color = Self.parseHexColor(value) {
                     background = color
