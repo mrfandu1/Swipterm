@@ -93,7 +93,7 @@ struct TerminalThemePalette: Equatable {
     }
 
     private mutating func applyCustomConfig(_ customConfig: String) {
-        for rawLine in customConfig.split(separator: "\n") {
+        for rawLine in customConfig.split(whereSeparator: \.isNewline) {
             let line = rawLine.trimmingCharacters(in: .whitespaces)
             guard !line.hasPrefix("#"), let separator = line.firstIndex(of: "=") else { continue }
             let key = line[..<separator].trimmingCharacters(in: .whitespaces)
