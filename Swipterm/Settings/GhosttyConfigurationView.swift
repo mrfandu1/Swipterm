@@ -63,9 +63,7 @@ struct GhosttyConfigurationView: View {
             TerminalThemePreview(
                 palette: TerminalThemePalette.resolve(
                     themeName: theme.wrappedValue,
-                    customConfig: customConfig,
-                    fallbackThemeName: pickerTheme.wrappedValue ?? defaultTheme,
-                    isDark: scheme == .dark
+                    customConfig: customConfig
                 ),
                 fontFamily: settings.fontFamily,
                 fontSize: settings.fontSize

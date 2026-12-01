@@ -29,33 +29,62 @@ struct TerminalThemePalette: Equatable {
         ansi = parsedANSI
     }
 
-    private init(isDark: Bool) {
-        let background: Color = isDark ? Color(.sRGB, red: 0.12, green: 0.12, blue: 0.12, opacity: 1) : .white
-        let foreground: Color = isDark ? Color(.sRGB, red: 0.9, green: 0.9, blue: 0.9, opacity: 1) : .black
+    private static let ghosttyDefault = Self(
+        background: Color(.sRGB, red: 0x28 / 255.0, green: 0x2C / 255.0, blue: 0x34 / 255.0, opacity: 1),
+        foreground: .white,
+        cursorColor: .white,
+        cursorText: Color(.sRGB, red: 0x28 / 255.0, green: 0x2C / 255.0, blue: 0x34 / 255.0, opacity: 1),
+        selectionBackground: .white,
+        selectionForeground: Color(.sRGB, red: 0x28 / 255.0, green: 0x2C / 255.0, blue: 0x34 / 255.0, opacity: 1),
+        ansi: [
+            0: Color(.sRGB, red: 0x1D / 255.0, green: 0x1F / 255.0, blue: 0x21 / 255.0, opacity: 1),
+            1: Color(.sRGB, red: 0xCC / 255.0, green: 0x66 / 255.0, blue: 0x66 / 255.0, opacity: 1),
+            2: Color(.sRGB, red: 0xB5 / 255.0, green: 0xBD / 255.0, blue: 0x68 / 255.0, opacity: 1),
+            3: Color(.sRGB, red: 0xF0 / 255.0, green: 0xC6 / 255.0, blue: 0x74 / 255.0, opacity: 1),
+            4: Color(.sRGB, red: 0x81 / 255.0, green: 0xA2 / 255.0, blue: 0xBE / 255.0, opacity: 1),
+            5: Color(.sRGB, red: 0xB2 / 255.0, green: 0x94 / 255.0, blue: 0xBB / 255.0, opacity: 1),
+            6: Color(.sRGB, red: 0x8A / 255.0, green: 0xBE / 255.0, blue: 0xB7 / 255.0, opacity: 1),
+            7: Color(.sRGB, red: 0xC5 / 255.0, green: 0xC8 / 255.0, blue: 0xC6 / 255.0, opacity: 1),
+            8: Color(.sRGB, red: 0x66 / 255.0, green: 0x66 / 255.0, blue: 0x66 / 255.0, opacity: 1),
+            9: Color(.sRGB, red: 0xD5 / 255.0, green: 0x4E / 255.0, blue: 0x53 / 255.0, opacity: 1),
+            10: Color(.sRGB, red: 0xB9 / 255.0, green: 0xCA / 255.0, blue: 0x4A / 255.0, opacity: 1),
+            11: Color(.sRGB, red: 0xE7 / 255.0, green: 0xC5 / 255.0, blue: 0x47 / 255.0, opacity: 1),
+            12: Color(.sRGB, red: 0x7A / 255.0, green: 0xA6 / 255.0, blue: 0xDA / 255.0, opacity: 1),
+            13: Color(.sRGB, red: 0xC3 / 255.0, green: 0x97 / 255.0, blue: 0xD8 / 255.0, opacity: 1),
+            14: Color(.sRGB, red: 0x70 / 255.0, green: 0xC0 / 255.0, blue: 0xB1 / 255.0, opacity: 1),
+            15: Color(.sRGB, red: 0xEA / 255.0, green: 0xEA / 255.0, blue: 0xEA / 255.0, opacity: 1),
+        ]
+    )
+
+    private init(
+        background: Color,
+        foreground: Color,
+        cursorColor: Color,
+        cursorText: Color,
+        selectionBackground: Color,
+        selectionForeground: Color,
+        ansi: [Int: Color]
+    ) {
         self.background = background
         self.foreground = foreground
-        cursorColor = foreground
-        cursorText = background
-        selectionBackground = foreground.opacity(0.25)
-        selectionForeground = foreground
-        ansi = [:]
+        self.cursorColor = cursorColor
+        self.cursorText = cursorText
+        self.selectionBackground = selectionBackground
+        self.selectionForeground = selectionForeground
+        self.ansi = ansi
     }
 
     static func resolve(
         themeName: String,
-        customConfig: String,
-        fallbackThemeName: String,
-        isDark: Bool
+        customConfig: String
     ) -> Self {
         if !themeName.isEmpty, let theme = GhosttyThemeCatalog.theme(named: themeName) {
             return Self(theme: theme)
         }
-        var palette = GhosttyThemeCatalog.theme(named: fallbackThemeName).map(Self.init(theme:))
-            ?? Self(isDark: isDark)
-        guard themeName.isEmpty else {
-            return palette
+        var palette = Self.ghosttyDefault
+        if themeName.isEmpty {
+            palette.applyCustomConfig(customConfig)
         }
-        palette.applyCustomConfig(customConfig)
         return palette
     }
 
